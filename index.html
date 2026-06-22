@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>电子木鱼</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=ZCOOL+XiaoWei&display=swap");
+
+    :root {
+      --ink: #25170e;
+      --deep: #3a2115;
+      --wood: #8f4e26;
+      --wood-light: #d7954d;
+      --gold: #f4c967;
+      --paper: #f8edd5;
+      --jade: #6f9e86;
+      --shadow: rgba(35, 18, 8, .28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: "Noto Serif SC", serif;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 229, 161, .52), transparent 24rem),
+        radial-gradient(circle at 14% 14%, rgba(111, 158, 134, .26), transparent 22rem),
+        radial-gradient(circle at 86% 18%, rgba(196, 91, 49, .18), transparent 20rem),
+        linear-gradient(145deg, #f7e4bd 0%, #ead0a0 42%, #bd8054 100%);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(84, 52, 29, .06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(84, 52, 29, .04) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at center, black, transparent 78%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .18;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+      mix-blend-mode: multiply;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: clamp(18px, 4vw, 46px);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      letter-spacing: .12em;
+    }
+
+    .seal {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      color: #fff4d4;
+      font-family: "ZCOOL XiaoWei", serif;
+      font-size: 27px;
+      background: linear-gradient(145deg, #983821, #c45b31);
+      border: 2px solid rgba(255, 239, 196, .72);
+      box-shadow: 0 12px 24px rgba(98, 40, 22, .26);
+      transform: rotate(-7deg);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "ZCOOL XiaoWei", "Noto Serif SC", serif;
+      font-size: clamp(30px, 5vw, 64px);
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      font-size: 13px;
+      letter-spacing: .32em;
+      color: rgba(37, 23, 14, .68);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink);
+    }
+
+    .pill {
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: rgba(255, 246, 221, .54);
+      border: 1px solid rgba(88, 54, 32, .2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .46), 0 12px 28px rgba(72, 42, 20, .12);
+      backdrop-filter: blur(12px);
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .pill:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 250, 232, .76);
+    }
+
+    main {
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .counter {
+      position: absolute;
+      top: clamp(22px, 7vh, 74px);
+      left: 50%;
+      width: min(430px, 86vw);
+      padding: 18px 22px 20px;
+      text-align: center;
+      transform: translateX(-50%);
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(255, 248, 226, .74), rgba(255, 230, 174, .4));
+      border: 1px solid rgba(99, 62, 34, .18);
+      box-shadow: 0 22px 60px rgba(86, 48, 23, .16);
+      backdrop-filter: blur(14px);
+    }
+
+    .counter-label {
+      font-size: 13px;
+      letter-spacing: .42em;
+      color: rgba(37, 23, 14, .58);
+    }
+
+    .count {
+      margin-top: 6px;
+      font-size: clamp(46px, 10vw, 108px);
+      font-weight: 900;
+      line-height: .92;
+      color: #6d351b;
+      text-shadow: 0 3px 0 rgba(255, 233, 177, .8), 0 22px 38px rgba(87, 40, 18, .16);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .combo {
+      min-height: 24px;
+      margin-top: 9px;
+      color: #8a4422;
+      font-size: 15px;
+      letter-spacing: .12em;
+      opacity: .86;
+    }
+
+    .stage {
+      position: relative;
+      width: min(640px, 94vw);
+      aspect-ratio: 1.12;
+      margin-top: clamp(112px, 18vh, 190px);
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 36px 42px rgba(55, 26, 10, .25));
+    }
+
+    .aura {
+      position: absolute;
+      width: 86%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, rgba(255, 237, 170, .72), rgba(244, 201, 103, .16) 38%, transparent 67%);
+      animation: breathe 5.4s ease-in-out infinite;
+    }
+
+    .muyu-wrap {
+      position: relative;
+      width: 72%;
+      aspect-ratio: 1.14;
+      transform-origin: 50% 78%;
+      animation: float 4.4s ease-in-out infinite;
+    }
+
+    .muyu {
+      position: absolute;
+      inset: 13% 2% 13% 2%;
+      border-radius: 48% 52% 45% 47% / 45% 46% 52% 52%;
+      background:
+        radial-gradient(ellipse at 35% 26%, rgba(255, 222, 149, .82), transparent 19%),
+        radial-gradient(ellipse at 63% 66%, rgba(68, 30, 15, .5), transparent 32%),
+        repeating-radial-gradient(ellipse at 44% 48%, rgba(54, 25, 12, .18) 0 2px, transparent 3px 12px),
+        linear-gradient(145deg, #d28a44 0%, #9e5529 36%, #6e321a 72%, #4e2314 100%);
+      box-shadow:
+        inset 24px 18px 34px rgba(255, 224, 155, .32),
+        inset -36px -32px 46px rgba(45, 18, 8, .42),
+        0 30px 0 -16px rgba(81, 37, 17, .62);
+    }
+
+    .muyu::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      width: 33%;
+      height: 22%;
+      transform: translate(-50%, -50%) rotate(-3deg);
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at 50% 42%, #120a07 0 26%, #32160c 31% 48%, rgba(255, 209, 126, .24) 50% 57%, transparent 59%);
+      box-shadow: inset 0 8px 14px rgba(0, 0, 0, .8), 0 2px 12px rgba(255, 202, 96, .18);
+    }
+
+    .muyu::after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      bottom: 2%;
+      height: 26%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, transparent, rgba(42, 18, 8, .36));
+      filter: blur(2px);
+    }
+
+    .rim {
+      position: absolute;
+      inset: 17% 8% 22%;
+      border: 2px solid rgba(255, 204, 113, .34);
+      border-radius: 48%;
+      transform: rotate(-7deg);
+      opacity: .7;
+    }
+
+    .mallet {
+      position: absolute;
+      width: 48%;
+      height: 12%;
+      top: 15%;
+      right: 0;
+      transform-origin: 88% 50%;
+      transform: rotate(-31deg);
+      transition: transform .08s ease-out;
+      filter: drop-shadow(0 12px 14px rgba(45, 18, 8, .24));
+    }
+
+    .mallet::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 38%;
+      width: 78%;
+      height: 22%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7e4223, #d99750 45%, #6a321c);
+      box-shadow: inset 0 2px 3px rgba(255, 230, 164, .35);
+    }
+
+    .mallet::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 29%;
+      height: 100%;
+      border-radius: 48% 52% 46% 54%;
+      background:
+        radial-gradient(circle at 34% 28%, rgba(255, 230, 164, .55), transparent 28%),
+        linear-gradient(145deg, #cd7a35, #6a3019 68%, #3d1b10);
+      box-shadow: inset -12px -10px 16px rgba(42, 16, 7, .38);
+    }
+
+    .shadow {
+      position: absolute;
+      bottom: 9%;
+      width: 58%;
+      height: 10%;
+      border-radius: 50%;
+      background: rgba(54, 24, 9, .22);
+      filter: blur(14px);
+      transform: translateY(30px);
+    }
+
+    .hit .muyu-wrap {
+      animation: hitMuyu .42s cubic-bezier(.18, 1.45, .36, 1) both;
+    }
+
+    .hit .mallet {
+      animation: strike .42s cubic-bezier(.2, 1.55, .34, 1) both;
+    }
+
+    .hit .aura {
+      animation: pulse .58s ease-out both;
+    }
+
+    .ripple,
+    .merit {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      pointer-events: none;
+    }
+
+    .ripple {
+      width: 34px;
+      height: 34px;
+      margin: -17px 0 0 -17px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 238, 173, .88);
+      animation: ripple .72s ease-out forwards;
+    }
+
+    .merit {
+      color: #8f351d;
+      font-size: clamp(20px, 4vw, 34px);
+      font-weight: 900;
+      text-shadow: 0 2px 0 rgba(255, 239, 190, .9), 0 12px 22px rgba(75, 31, 13, .24);
+      animation: rise .9s cubic-bezier(.2, .8, .2, 1) forwards;
+    }
+
+    .beads {
+      position: absolute;
+      right: 3vw;
+      bottom: 7vh;
+      width: 118px;
+      height: 210px;
+      opacity: .74;
+      filter: drop-shadow(0 18px 24px rgba(42, 20, 10, .2));
+    }
+
+    .bead {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #ffe1a3, #9f5127 48%, #4a2113);
+    }
+
+    .bead:nth-child(1) { left: 48px; top: 0; }
+    .bead:nth-child(2) { left: 73px; top: 18px; }
+    .bead:nth-child(3) { left: 87px; top: 48px; }
+    .bead:nth-child(4) { left: 82px; top: 82px; }
+    .bead:nth-child(5) { left: 58px; top: 108px; }
+    .bead:nth-child(6) { left: 27px; top: 108px; }
+    .bead:nth-child(7) { left: 4px; top: 82px; }
+    .bead:nth-child(8) { left: 0; top: 48px; }
+    .bead:nth-child(9) { left: 14px; top: 18px; }
+    .bead:nth-child(10) { left: 42px; top: 136px; width: 26px; height: 26px; }
+
+    footer {
+      display: flex;
+      justify-content: center;
+      color: rgba(37, 23, 14, .58);
+      font-size: 13px;
+      letter-spacing: .18em;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-10px) rotate(1deg); }
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(.94); opacity: .68; }
+      50% { transform: scale(1.04); opacity: .95; }
+    }
+
+    @keyframes hitMuyu {
+      0% { transform: translateY(0) scale(1) rotate(-1deg); }
+      30% { transform: translateY(12px) scale(1.045, .94) rotate(1deg); }
+      58% { transform: translateY(-5px) scale(.985, 1.02) rotate(-2deg); }
+      100% { transform: translateY(0) scale(1) rotate(-1deg); }
+    }
+
+    @keyframes strike {
+      0% { transform: rotate(-31deg) translate(0, 0); }
+      30% { transform: rotate(-69deg) translate(-18px, 18px); }
+      60% { transform: rotate(-22deg) translate(8px, -5px); }
+      100% { transform: rotate(-31deg) translate(0, 0); }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(.78); opacity: .96; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(7.6);
+        opacity: 0;
+      }
+    }
+
+    @keyframes rise {
+      0% {
+        transform: translate(-50%, -50%) scale(.82);
+        opacity: 0;
+      }
+      18% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--drift)), -142px) scale(1.12);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        overflow-y: auto;
+      }
+
+      .app {
+        min-height: 100svh;
+        padding: 18px;
+      }
+
+      header {
+        align-items: flex-start;
+      }
+
+      .subtitle {
+        letter-spacing: .2em;
+      }
+
+      .pill {
+        min-height: 38px;
+        padding: 0 12px;
+        font-size: 13px;
+      }
+
+      .counter {
+        top: 92px;
+      }
+
+      .stage {
+        margin-top: 188px;
+      }
+
+      .beads {
+        display: none;
+      }
+
+      footer {
+        padding-top: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="seal">敲</div>
+        <div>
+          <h1>电子木鱼</h1>
+          <p class="subtitle">今日功德 · 慢慢加满</p>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="pill" id="soundBtn" type="button">声音 开</button>
+        <button class="pill" id="resetBtn" type="button">清零</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="counter" aria-live="polite">
+        <div class="counter-label">功德</div>
+        <div class="count" id="count">0</div>
+        <div class="combo" id="combo">轻点木鱼，万事顺意</div>
+      </section>
+
+      <section class="stage" id="stage" role="button" tabindex="0" aria-label="敲一下电子木鱼">
+        <div class="aura"></div>
+        <div class="shadow"></div>
+        <div class="muyu-wrap">
+          <div class="muyu"></div>
+          <div class="rim"></div>
+          <div class="mallet"></div>
+        </div>
+      </section>
+
+      <div class="beads" aria-hidden="true">
+        <i class="bead"></i><i class="bead"></i><i class="bead"></i><i class="bead"></i><i class="bead"></i>
+        <i class="bead"></i><i class="bead"></i><i class="bead"></i><i class="bead"></i><i class="bead"></i>
+      </div>
+    </main>
+
+    <footer>点击木鱼或按空格敲击</footer>
+  </div>
+
+  <script>
+    const stage = document.querySelector("#stage");
+    const countEl = document.querySelector("#count");
+    const comboEl = document.querySelector("#combo");
+    const soundBtn = document.querySelector("#soundBtn");
+    const resetBtn = document.querySelector("#resetBtn");
+
+    const phrases = ["功德 +1", "烦恼 -1", "心平气和", "好运到账", "杂念退散", "福气上新"];
+    let count = Number(localStorage.getItem("muyu-count") || 0);
+    let combo = 0;
+    let lastHit = 0;
+    let muted = localStorage.getItem("muyu-muted") === "true";
+    let audioContext;
+
+    countEl.textContent = count;
+    soundBtn.textContent = muted ? "声音 关" : "声音 开";
+
+    function playWoodTone() {
+      if (muted) return;
+      audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+
+      const now = audioContext.currentTime;
+      const osc = audioContext.createOscillator();
+      const overtone = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const filter = audioContext.createBiquadFilter();
+
+      osc.type = "sine";
+      overtone.type = "triangle";
+      osc.frequency.setValueAtTime(172, now);
+      osc.frequency.exponentialRampToValueAtTime(118, now + .18);
+      overtone.frequency.setValueAtTime(344, now);
+      overtone.frequency.exponentialRampToValueAtTime(238, now + .14);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(780, now);
+      filter.frequency.exponentialRampToValueAtTime(260, now + .22);
+
+      gain.gain.setValueAtTime(.0001, now);
+      gain.gain.exponentialRampToValueAtTime(.34, now + .014);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + .42);
+
+      osc.connect(filter);
+      overtone.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioContext.destination);
+      osc.start(now);
+      overtone.start(now);
+      osc.stop(now + .45);
+      overtone.stop(now + .32);
+    }
+
+    function spawnFeedback(x, y) {
+      const ripple = document.createElement("span");
+      ripple.className = "ripple";
+      ripple.style.setProperty("--x", `${x}px`);
+      ripple.style.setProperty("--y", `${y}px`);
+      stage.appendChild(ripple);
+
+      const merit = document.createElement("strong");
+      merit.className = "merit";
+      merit.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+      merit.style.setProperty("--x", `${x}px`);
+      merit.style.setProperty("--y", `${y}px`);
+      merit.style.setProperty("--drift", `${Math.random() * 80 - 40}px`);
+      stage.appendChild(merit);
+
+      ripple.addEventListener("animationend", () => ripple.remove());
+      merit.addEventListener("animationend", () => merit.remove());
+    }
+
+    function hit(event) {
+      const now = Date.now();
+      combo = now - lastHit < 900 ? combo + 1 : 1;
+      lastHit = now;
+      count += 1;
+
+      localStorage.setItem("muyu-count", String(count));
+      countEl.textContent = count;
+      comboEl.textContent = combo > 1 ? `连敲 ${combo} 下 · 心流渐入` : "叩一声，静一刻";
+
+      stage.classList.remove("hit");
+      void stage.offsetWidth;
+      stage.classList.add("hit");
+
+      const rect = stage.getBoundingClientRect();
+      const x = event?.clientX ? event.clientX - rect.left : rect.width * .52;
+      const y = event?.clientY ? event.clientY - rect.top : rect.height * .52;
+      spawnFeedback(x, y);
+      playWoodTone();
+
+      if (navigator.vibrate) navigator.vibrate(24);
+    }
+
+    stage.addEventListener("click", hit);
+    stage.addEventListener("keydown", (event) => {
+      if (event.code === "Space" || event.code === "Enter") {
+        event.preventDefault();
+        hit();
+      }
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.code === "Space" && document.activeElement !== stage) {
+        event.preventDefault();
+        hit();
+      }
+    });
+
+    soundBtn.addEventListener("click", () => {
+      muted = !muted;
+      localStorage.setItem("muyu-muted", String(muted));
+      soundBtn.textContent = muted ? "声音 关" : "声音 开";
+    });
+
+    resetBtn.addEventListener("click", () => {
+      count = 0;
+      combo = 0;
+      localStorage.setItem("muyu-count", "0");
+      countEl.textContent = "0";
+      comboEl.textContent = "功德归零，重新开始";
+    });
+  </script>
+</body>
+</html>
